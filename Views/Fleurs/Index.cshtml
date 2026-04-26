@@ -1,0 +1,113 @@
+@model IEnumerable<FleurShop.Models.Fleur>
+
+@{
+    ViewData["Title"] = "Boutique de Fleurs";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-4">🌸 Boutique de Fleurs</h1>
+            <p class="lead">Découvrez notre magnifique collection de fleurs fraîches</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Create" class="btn btn-success btn-lg">
+                <i class="bi bi-plus-circle"></i> Ajouter une fleur
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtres et recherche -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Rechercher</label>
+                    <input type="text" name="searchString" class="form-control" placeholder="Nom ou description..." value="@ViewData["searchString"]">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Catégorie</label>
+                    <select name="categorie" class="form-select">
+                        <option value="">Toutes les catégories</option>
+                        @if (ViewBag.Categories != null)
+                        {
+                            foreach (var cat in ViewBag.Categories)
+                            {
+                                <option value="@cat">@cat</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Liste des fleurs -->
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var fleur in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm hover-card">
+                    <div class="card-img-top bg-gradient" style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
+                        <span style="font-size: 80px;">🌺</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">@fleur.Nom</h5>
+                        <p class="card-text text-muted">@fleur.Description</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-info">@fleur.Categorie</span>
+                            <span class="badge bg-secondary">Stock: @fleur.Stock</span>
+                        </div>
+                        <h4 class="text-primary">@fleur.Prix.ToString("C")</h4>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="btn-group w-100" role="group">
+                            <a asp-action="Details" asp-route-id="@fleur.Id" class="btn btn-outline-primary">
+                                <i class="bi bi-eye"></i> Voir
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@fleur.Id" class="btn btn-outline-warning">
+                                <i class="bi bi-pencil"></i> Modifier
+                            </a>
+                            <form asp-controller="Panier" asp-action="Ajouter" method="post" class="d-inline">
+                                <input type="hidden" name="fleurId" value="@fleur.Id" />
+                                <input type="hidden" name="quantite" value="1" />
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-cart-plus"></i> Panier
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center mt-4">
+            <h4>Aucune fleur trouvée</h4>
+            <p>Essayez de modifier vos critères de recherche ou ajoutez de nouvelles fleurs.</p>
+        </div>
+    }
+</div>
+
+<style>
+    .hover-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2) !important;
+    }
+</style>
